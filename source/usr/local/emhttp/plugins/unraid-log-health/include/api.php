@@ -2,6 +2,7 @@
 /* JSON endpoint for the Tools page. Every action that changes anything is POST only, so Unraid's CSRF check in
  * local_prepend.php always runs before this file does. */
 require_once __DIR__ . '/scan.php';
+require_once __DIR__ . '/explain.php';
 
 /** True while a scan holds the lock (cron or Scan now). */
 function lh_scan_running(): bool {
@@ -27,6 +28,11 @@ function lh_visible_state(?array $state, array $cfg): ?array {
     foreach ($state['spam'] ?? [] as $id => $e) if (isset($cfg['muted'][$id])) { unset($state['spam'][$id]); $hidden++; }
     $state['muted_hidden'] = ($state['muted_hidden'] ?? 0) + $hidden;
     $state['groups'] = lh_group($state['spam'] ?? [], 'total', $state['ts'] ?? time(), $state['active_minutes'] ?? 30);
+    foreach ($state['groups'] as &$g) {       // asked for each time, never stored: edits to the rules apply without a new scan
+        $x = lh_explain($g['rep']);
+        if ($x !== null) $g['explain'] = $x;
+    }
+    unset($g);
     unset($state['files']);   // read offsets: the page has no use for them
     return $state;
 }
