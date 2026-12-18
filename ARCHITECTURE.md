@@ -18,6 +18,7 @@ log file ──tail──▶ lines ──parse──▶ (time, message, who, whe
 | `include/config.php` | Defaults, and the settings file laid over them |
 | `include/scan.php` | `lh_scan()` ties the above together and keeps the 24-hour history |
 | `include/schedule.php` | The scan frequencies in words, turned into a cron line; when the next scan is; writing the plugin's cron file |
+| `include/explain.php`, `data/explain.json` | `lh_explain()` finds the note for an incident: your rules, then the built-in list, then Lookout's rules file for system-log findings. Run per request by `api.php`, never stored in `state.json` |
 | `include/api.php` | The JSON endpoint behind the page: `state`, `save`, `scan`, `mute`, `unmute` |
 | `include/page.php`, `LogHealth.page`, `js/health.js`, `css/health.css` | The Tools page |
 | `scripts/scan`, `scripts/report` | The cron entry (one scan at a time, under a lock) and a text report |
@@ -51,6 +52,10 @@ One traceback, or one dumped error object, prints many different lines that each
 ## Not reporting history
 
 A first scan reads only the last 2 MB of each file (8 MB per run at most, after which it samples from the end and says so), and ignores lines older than 24 hours. Without that, the tail of a huge log would report a flood from last week as current. A flagged signature stays listed for 24 hours after it was last seen, with a "quiet" age once it has stopped.
+
+## Explanations
+
+`lh_explain()` matches an incident's kind, its name (`attr`) and its **signature** against each rule, so a rule is written against the text the page shows, not the raw log line. The first match wins; yours come before the built-in ones. The API calls it for the representative of each group every time the page asks, so a changed rules file, or Lookout being installed, takes effect without a scan, and `state.json` stays free of text that would go stale. For Lookout, which writes its patterns against whole log lines, the match text is `program: message` and only syslog incidents, and the plain Docker and libvirt daemon logs, are tried against it. A rule with a pattern that does not compile, a kind it does not know, or no `meaning` is skipped; files over 1 MB are not read. All text is shown with `textContent`.
 
 ## Where things live
 

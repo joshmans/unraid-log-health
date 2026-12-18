@@ -27,6 +27,10 @@
 #lh-app .lh-msg { margin: 6px 0 4px; }
 #lh-app .lh-metrics { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 #lh-app .lh-actions { display: flex; gap: 14px; margin-top: 6px; }
+#lh-app .lh-explain { margin: 6px 0 6px; padding: 6px 10px; border-left: 3px solid var(--lh-line); background: rgba(127,127,127,.07); }
+#lh-app .lh-explain div { margin: 2px 0; }
+#lh-app .lh-explain-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+#lh-app .lh-tag { display: inline-block; border: 1px solid #4caf50; color: #4caf50; border-radius: 3px; padding: 0 6px; font-size: .85em; }
 #lh-app .lh-detail { margin: 8px 0 2px; padding: 8px 10px; border: 1px dashed var(--lh-line); border-radius: 3px; }
 #lh-app .lh-detail div { margin: 2px 0; }
 

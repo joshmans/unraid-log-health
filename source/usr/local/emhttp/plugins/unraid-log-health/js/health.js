@@ -112,6 +112,18 @@
     return h('div', { class: 'lh-chips' }, list);
   }
 
+  /* What the message usually means and what to do, from the plugin's own list, yours, or Lookout's */
+  function explainBlock(e) {
+    var head = [e.title ? h('b', { text: e.title }) : null];
+    if (e.harmless) head.push(h('span', { class: 'lh-tag', text: 'usually harmless' }));
+    if (e.source && e.source !== 'Log Health') head.push(h('span', { class: 'lh-dim lh-small', text: 'from ' + e.source }));
+    return h('div', { class: 'lh-explain lh-small' }, [
+      h('div', { class: 'lh-explain-head' }, head),
+      h('div', { text: e.meaning }),
+      e.advice ? h('div', {}, [h('b', { text: 'What to do: ' }), e.advice]) : null
+    ]);
+  }
+
   function card(g) {
     var x = g.rep, s = view.state, stopped = (s.ts - (x.last_ts || s.ts)) > s.active_minutes * 60;
     var open = !!ui.open[g.id];
@@ -137,6 +149,7 @@
         x.where ? h('span', { class: 'lh-dim lh-small lh-mono', text: x.where }) : null
       ]),
       h('div', { class: 'lh-msg lh-mono', text: x.sig }),
+      g.explain ? explainBlock(g.explain) : null,
       h('div', { class: 'lh-metrics lh-small' }, metrics.concat(g.related ? [h('span', { class: 'lh-dim', text: '+' + g.related + ' related lines' })] : [])),
       h('div', { class: 'lh-actions' }, [
         h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open[g.id] = !open; draw(); } }, open ? 'Hide details' : 'Details'),
