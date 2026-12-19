@@ -15,7 +15,12 @@ find package-temp -type f -exec chmod 644 {} \;
 chmod 755 "package-temp/usr/local/emhttp/plugins/$NAME/scripts/"*
 
 # COPYFILE_DISABLE keeps macOS from adding ._ files to the archive
-COPYFILE_DISABLE=1 tar -C package-temp -cJf "packages/$NAME-$VERSION.txz" usr
+# Only the plugin's own folder goes in the archive, owned by root. Entries for usr/, usr/local/ and so on would set the
+# owner of those system folders (to the build machine's user) when installpkg unpacks the package as root.
+PLUGDIR="usr/local/emhttp/plugins/$NAME"
+COPYFILE_DISABLE=1 tar -C package-temp --owner=0 --group=0 --numeric-owner -cJf "packages/$NAME-$VERSION.txz" "$PLUGDIR" 2>/dev/null \
+  || COPYFILE_DISABLE=1 tar -C package-temp --uid 0 --gid 0 -cJf "packages/$NAME-$VERSION.txz" "$PLUGDIR"
+if tar -tJf "packages/$NAME-$VERSION.txz" | grep -v "^$PLUGDIR/" ; then echo "package has entries outside $PLUGDIR/" >&2; exit 1; fi
 rm -rf package-temp
 
 if command -v sha256sum >/dev/null; then SHA256=$(sha256sum "packages/$NAME-$VERSION.txz" | cut -d' ' -f1); else SHA256=$(shasum -a 256 "packages/$NAME-$VERSION.txz" | cut -d' ' -f1); fi
