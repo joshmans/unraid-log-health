@@ -2,11 +2,11 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "unraid-log-health">
  <!ENTITY author "joshmans">
- <!ENTITY version "2026.09.21b">
+ <!ENTITY version "2026.12.19">
  <!ENTITY gitURL "https://github.com/joshmans/unraid-log-health">
  <!ENTITY pluginURL "&gitURL;/releases/download/&version;/&name;-&version;.txz">
  <!ENTITY plgURL "https://raw.githubusercontent.com/joshmans/unraid-log-health/main/&name;.plg">
- <!ENTITY sha256 "3f4a5870fa6d318771fe72280fe18e4f33bdc4b17f97ce239519ecd72b42ec66">
+ <!ENTITY sha256 "b8eb0d4b5f48e9fa305685ba04bdb2681a6bf5f4f724a5398557a67c5ce0b2d9">
  <!ENTITY launch "Tools/LogHealth">
 ]>
 
@@ -18,6 +18,11 @@ Finds the logs that are spamming and tells you who is doing it: the plugin, prog
 
 <CHANGES><![CDATA[
 # Log Health
+
+## 2026.12.19
+
+- **The package no longer touches system folders.** Earlier releases also stored entries for `/usr`, `/usr/local`, `/usr/local/emhttp` and `/usr/local/emhttp/plugins`, owned by the build machine's user, so installing one changed who owns those folders on the server. The package now holds only the plugin's own folder, owned by root, and the build refuses to produce one that holds anything else. If an earlier version changed them on your server they stay that way until the next reboot, or run `chown root:root /usr /usr/local /usr/local/emhttp /usr/local/emhttp/plugins` once.
+- Scan results moved from `/tmp/unraid-log-health` to `/var/run/unraid-log-health`, so a local user can no longer create that folder first and have a root scan write into it.
 
 ## 2026.09.21b
 
