@@ -55,7 +55,7 @@ A first scan reads only the last 2 MB of each file (8 MB per run at most, after 
 ## Where things live
 
 - Settings: `/boot/config/plugins/unraid-log-health/config.json`, written only when the user changes something.
-- Everything a scan produces: `/tmp/unraid-log-health/state.json`, in RAM, so scans never write to the flash drive.
+- Everything a scan produces: `/var/run/unraid-log-health/state.json`, in RAM, so scans never write to the flash drive.
 - `LH_CONFIG` and `LH_STATE_DIR` override both, for tests and dry runs.
 
 ## Docker

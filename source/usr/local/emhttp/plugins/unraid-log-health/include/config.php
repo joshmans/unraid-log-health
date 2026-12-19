@@ -1,12 +1,12 @@
 <?php
 /* Settings live on flash (/boot/config/plugins/unraid-log-health/config.json) and are only written when
- * the user changes something; everything a scan produces goes to RAM (/tmp/unraid-log-health). */
+ * the user changes something; everything a scan produces goes to RAM (/var/run/unraid-log-health). */
 
 require_once __DIR__ . '/detect.php';
 require_once __DIR__ . '/schedule.php';
 
 function lh_config_path(): string { return getenv('LH_CONFIG') ?: '/boot/config/plugins/unraid-log-health/config.json'; }
-function lh_state_path(): string  { return (getenv('LH_STATE_DIR') ?: '/tmp/unraid-log-health') . '/state.json'; }
+function lh_state_path(): string  { return (getenv('LH_STATE_DIR') ?: '/var/run/unraid-log-health') . '/state.json'; }
 
 function lh_defaults(): array {
     return [

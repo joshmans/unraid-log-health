@@ -110,7 +110,7 @@ Signatures from one log that repeat almost exactly the same number of times are 
 ## Safety and privacy
 
 - **It reads and reports; it does not change anything.** No log is truncated or rotated, no Docker setting is touched, no container is stopped.
-- **What it writes:** two small files on the flash drive, and only when their content changes: `/boot/config/plugins/unraid-log-health/config.json` (your settings and muted messages) and `unraid-log-health.cron` (the schedule). Everything a scan produces lives in RAM under `/tmp/unraid-log-health`, so scanning never writes to the flash drive.
+- **What it writes:** two small files on the flash drive, and only when their content changes: `/boot/config/plugins/unraid-log-health/config.json` (your settings and muted messages) and `unraid-log-health.cron` (the schedule). Everything a scan produces lives in RAM under `/var/run/unraid-log-health`, so scanning never writes to the flash drive.
 - **What it reads:** the logs listed under Settings, and for Docker the container config files in `/var/lib/docker/containers` (it never runs the `docker` command). It remembers how far it has read in each file, so it reads only what was added.
 - **Nothing leaves your server.** It makes no network connections.
 - **The page shows real log lines.** Example lines can contain host names, addresses or whatever else a program logs. The page is behind Unraid's login like the rest of the webGUI, but keep that in mind before sharing a screenshot of it.
