@@ -92,7 +92,7 @@ rm -f /boot/config/plugins/&name;/&name;.cron /boot/config/plugins/&name;/&name;
 for pkg in /var/log/packages/&name;-*; do
   [ -e "$pkg" ] &amp;&amp; removepkg "$(basename "$pkg")" >/dev/null 2>&amp;1
 done
-rm -rf /usr/local/emhttp/plugins/&name; /tmp/&name;
+rm -rf /usr/local/emhttp/plugins/&name; /var/run/&name; /tmp/&name;
 # config.json (your schedule, switches and muted messages) is kept so a reinstall picks up where you left off
 </INLINE>
 </FILE>

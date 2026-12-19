@@ -1,5 +1,10 @@
 # Log Health
 
+## 2026.12.19
+
+- **The package no longer touches system folders.** Earlier releases also stored entries for `/usr`, `/usr/local`, `/usr/local/emhttp` and `/usr/local/emhttp/plugins`, owned by the build machine's user, so installing one changed who owns those folders on the server. The package now holds only the plugin's own folder, owned by root, and the build refuses to produce one that holds anything else. If an earlier version changed them on your server they stay that way until the next reboot, or run `chown root:root /usr /usr/local /usr/local/emhttp /usr/local/emhttp/plugins` once.
+- Scan results moved from `/tmp/unraid-log-health` to `/var/run/unraid-log-health`, so a local user can no longer create that folder first and have a root scan write into it.
+
 ## 2026.09.21b
 
 First release.
