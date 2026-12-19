@@ -1,6 +1,16 @@
 {
   "rules": [
     {
+      "id": "arr-daily-refresh",
+      "kind": "docker",
+      "app": "^(sonarr|radarr|lidarr)",
+      "pattern": "^\\[Info\\] Existing(Metadata|Subtitle|OtherExtra|Lyric)Importer: Found # existing|^\\[Info\\] ExistingExtraFileService: Found #",
+      "title": "The daily refresh is checking every title",
+      "meaning": "Once a day these apps refresh every series, movie or artist in the library. For each one they check its folder for metadata, subtitle and extra files and write about four Info lines, so a library of a couple of thousand titles gives several thousand lines in a few minutes. It is the scheduled task, not a fault.",
+      "advice": "Nothing to fix. The task is listed under System, Tasks as Refresh Series, Refresh Movie or Refresh Artist; it runs once a day and the lines stop when it finishes. The log level of these apps cannot hide Info lines, so there is no setting to make it quieter.",
+      "harmless": true
+    },
+    {
       "id": "arr-scan-progress",
       "kind": "docker",
       "app": "^(sonarr|radarr|lidarr|readarr|prowlarr|whisparr)",
@@ -53,6 +63,16 @@
       "title": "Jellyfin saw files change in a library folder",
       "meaning": "Jellyfin's real-time monitor notices when files in a library folder change and queues a refresh of that library. Repeated lines mean files in that folder keep changing, for example while downloads or imports are writing into it.",
       "advice": "Normal while something is writing to the library. If it never stops, check that nothing keeps rewriting files there, or turn off Enable real-time monitoring for that library (Dashboard → Libraries → the library → Manage Library).",
+      "harmless": true
+    },
+    {
+      "id": "silo-scan-progress",
+      "kind": "docker",
+      "app": "^silo",
+      "pattern": "scan queue: progress|component=(scanner|libraryingest)\\b|msg=\"metadata: ",
+      "title": "Silo is scanning a library folder",
+      "meaning": "Silo writes an Info line for each step of a scan: the folder it is walking, the files it found and each metadata match. A scan of a large folder, such as a whole season or show, therefore gives a burst of lines for a minute or two, then stops.",
+      "advice": "Nothing to fix. If these lines are constant rather than in short bursts, look at what keeps starting scans: a watched folder that changes often, or a scheduled scan set too frequent.",
       "harmless": true
     },
     {
