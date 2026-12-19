@@ -30,6 +30,7 @@ It only reads. It never changes a log, a Docker setting or a file outside its ow
 - **A ranked list of spamming messages.** Each one says who is behind it (for a PHP warning, the plugin plus the file and line), how many lines, how fast, how much of its own log it fills, and whether it is still happening.
 - **One entry per problem.** A crash loop that prints a 40-line traceback every few seconds is one finding, not forty.
 - **Docker log health.** For each container: size, growth per hour, the limit it rotates at, and how full its first log file is.
+- **Explanations.** When it recognises a message, a note under it says what it usually means and what to do. See [Explanations](#explanations).
 - **Mute.** Say "I know about this" and it stops being listed. Unmute it any time.
 - **A schedule you choose in words.** Every 5, 10, 15 or 30 minutes, every hour, every 3, 6 or 12 hours, once a day at a time you pick, or off. The default is every 15 minutes. The plugin writes the cron entry for you.
 - **Per-source switches.** PHP, the system log, Docker container logs (with or without reading inside them) and other plugin logs can each be turned on or off.
@@ -73,6 +74,27 @@ Findings that are still happening are listed above ones that have stopped. A fin
 
 The **who** on each card is the plugin (from the file that raised a PHP warning), the program (system log), the container (Docker) or the log file (other logs). A PHP warning also shows the file and line, which is usually all you need to report it to the plugin's author.
 
+### Explanations
+
+When Log Health recognises a message, the card carries a short note under it: what it usually means, whether it is usually harmless, and what to do. A built-in list covers common cases, such as a Sonarr or Radarr library scan, debug logging left on in Seerr, a Docker socket proxy's access log, and PHP warnings from a plugin. It only covers messages it knows, so many findings have no note.
+
+- **Your own notes.** Put rules in `/boot/config/plugins/unraid-log-health/custom-explanations.json`. They are tried first, so you can also replace a built-in note:
+
+  ```json
+  {"rules": [{
+    "id": "my-backup-job",
+    "kind": "docker",
+    "app": "^backup",
+    "pattern": "Checking file #",
+    "title": "The nightly backup walking its files",
+    "meaning": "My backup container logs every file it checks.",
+    "advice": "Nothing to do."
+  }]}
+  ```
+
+  `kind` is `php`, `syslog`, `docker` or `plain` (a name or a list). `app` and `pattern` are case-insensitive regular expressions, for the container, program or plugin name, and for the message as the card shows it, with times, ids, addresses and numbers replaced. A rule needs `meaning` and at least one of `app` and `pattern`. Add `"harmless": true` for the "usually harmless" tag. A rule that is wrong is skipped without affecting the others. A change shows on the next page load, with no new scan.
+- **Lookout.** If the [Lookout](https://github.com/luuvasara/unraid-lookout) plugin is installed, system log findings that match one of its rules show Lookout's explanation, marked "from Lookout". Log Health only reads Lookout's rules file where it is. It does not copy it, and it does nothing if Lookout is not installed.
+
 ## Settings
 
 Everything below is on the page, under **Settings**, and saved with **Save settings**. A save is checked as a whole: if any value is out of range nothing is changed and the page says why.
@@ -111,7 +133,7 @@ Signatures from one log that repeat almost exactly the same number of times are 
 
 - **It reads and reports; it does not change anything.** No log is truncated or rotated, no Docker setting is touched, no container is stopped.
 - **What it writes:** two small files on the flash drive, and only when their content changes: `/boot/config/plugins/unraid-log-health/config.json` (your settings and muted messages) and `unraid-log-health.cron` (the schedule). Everything a scan produces lives in RAM under `/tmp/unraid-log-health`, so scanning never writes to the flash drive.
-- **What it reads:** the logs listed under Settings, and for Docker the container config files in `/var/lib/docker/containers` (it never runs the `docker` command). It remembers how far it has read in each file, so it reads only what was added.
+- **What it reads:** the logs listed under Settings, and for Docker the container config files in `/var/lib/docker/containers` (it never runs the `docker` command). It remembers how far it has read in each file, so it reads only what was added. For explanations it also reads your `custom-explanations.json` and, if the Lookout plugin is installed, Lookout's rules file.
 - **Nothing leaves your server.** It makes no network connections.
 - **The page shows real log lines.** Example lines can contain host names, addresses or whatever else a program logs. The page is behind Unraid's login like the rest of the webGUI, but keep that in mind before sharing a screenshot of it.
 - **Changes from the page are protected.** Saving, muting and scanning are POST-only and carry Unraid's CSRF token. The settings form accepts only known fields within fixed ranges, and log file paths cannot be set from it.

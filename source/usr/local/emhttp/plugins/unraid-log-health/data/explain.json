@@ -1,0 +1,106 @@
+{
+  "rules": [
+    {
+      "id": "arr-daily-refresh",
+      "kind": "docker",
+      "app": "^(sonarr|radarr|lidarr)",
+      "pattern": "^\\[Info\\] Existing(Metadata|Subtitle|OtherExtra|Lyric)Importer: Found # existing|^\\[Info\\] ExistingExtraFileService: Found #",
+      "title": "The daily refresh is checking every title",
+      "meaning": "Once a day these apps refresh every series, movie or artist in the library. For each one they check its folder for metadata, subtitle and extra files and write about four Info lines, so a library of a couple of thousand titles gives several thousand lines in a few minutes. It is the scheduled task, not a fault.",
+      "advice": "Nothing to fix. The task is listed under System, Tasks as Refresh Series, Refresh Movie or Refresh Artist; it runs once a day and the lines stop when it finishes. The log level of these apps cannot hide Info lines, so there is no setting to make it quieter.",
+      "harmless": true
+    },
+    {
+      "id": "arr-scan-progress",
+      "kind": "docker",
+      "app": "^(sonarr|radarr|lidarr|readarr|prowlarr|whisparr)",
+      "pattern": "^\\[Info\\] (Existing\\w+(Importer|Service)|ImportDecisionMaker|IdentificationService|DiskScanService|ImportApproved\\w+):",
+      "title": "A library scan or import is running",
+      "meaning": "These apps write one Info line for each file or item while they scan a library or import files, so a large scan or import produces thousands of lines in a few minutes. It is normal and not an error.",
+      "advice": "Nothing to fix. In these apps the log level can only be Info, Debug or Trace, so these lines cannot be switched off there; they stop when the scan ends. If it is constant rather than occasional, look at what keeps starting scans: scheduled rescans, or files being dropped into a watched folder.",
+      "harmless": true
+    },
+    {
+      "id": "seerr-cannot-reach-plex",
+      "kind": "docker",
+      "pattern": "\\[debug\\]\\[AvailabilitySync\\]: Failure retrieving .* from Plex",
+      "title": "Seerr cannot get an answer from Plex",
+      "meaning": "Seerr's availability sync asked Plex about a title and the request failed. A refused connection (ECONNREFUSED) means Plex is stopped, still starting, or at a different address. The line repeats for every title the sync checks.",
+      "advice": "Check that Plex is running. If its address or port changed, update it in Seerr under Settings → Plex. If you no longer use Plex, remove it there so Seerr stops asking.",
+      "harmless": false
+    },
+    {
+      "id": "seerr-debug",
+      "kind": "docker",
+      "pattern": "^<time> \\[debug\\]\\[\\w+\\]: ",
+      "title": "Debug logging is switched on",
+      "meaning": "Seerr, Overseerr and Jellyseerr print these lines when their log level is debug. Recent Seerr builds log at debug unless the container has a LOG_LEVEL variable.",
+      "advice": "Add a variable called LOG_LEVEL with the value info: Docker tab, click the container, Edit, Add another Path, Port, Variable, choose Variable, then Apply.",
+      "harmless": true
+    },
+    {
+      "id": "vaultwarden-dot-path",
+      "kind": "docker",
+      "pattern": "vaultwarden::.*Parameter guard `p: PathBuf` is forwarding: BadStart\\('\\.'\\)",
+      "title": "Something is requesting paths that start with a dot",
+      "meaning": "A request asked for a path with a part that starts with a dot, such as /.env or /.git/config. Scanners and bots probe for these files. Vaultwarden does not serve a file for it.",
+      "advice": "Harmless by itself, but it means something is probing Vaultwarden. If it is open to the internet, put it behind a reverse proxy that blocks these requests, or use CrowdSec or fail2ban. If it is only on your network, find which device sends them.",
+      "harmless": true
+    },
+    {
+      "id": "docker-socket-proxy-access",
+      "kind": "docker",
+      "pattern": "\\] proxy docker/socket\\b",
+      "title": "Access log of a Docker socket proxy",
+      "meaning": "A docker-socket-proxy container writes one line for every request made to the Docker API through it. Something that uses the proxy, such as a dashboard, an update checker or a monitor, asks on a timer, so the lines repeat.",
+      "advice": "Set the proxy container's LOG_LEVEL variable to warning so it only logs problems. It is probably set to info now.",
+      "harmless": true
+    },
+    {
+      "id": "jellyfin-library-monitor",
+      "kind": "docker",
+      "pattern": "LibraryMonitor: .* will be refreshed",
+      "title": "Jellyfin saw files change in a library folder",
+      "meaning": "Jellyfin's real-time monitor notices when files in a library folder change and queues a refresh of that library. Repeated lines mean files in that folder keep changing, for example while downloads or imports are writing into it.",
+      "advice": "Normal while something is writing to the library. If it never stops, check that nothing keeps rewriting files there, or turn off Enable real-time monitoring for that library (Dashboard → Libraries → the library → Manage Library).",
+      "harmless": true
+    },
+    {
+      "id": "silo-scan-progress",
+      "kind": "docker",
+      "app": "^silo",
+      "pattern": "scan queue: progress|component=(scanner|libraryingest)\\b|msg=\"metadata: ",
+      "title": "Silo is scanning a library folder",
+      "meaning": "Silo writes an Info line for each step of a scan: the folder it is walking, the files it found and each metadata match. A scan of a large folder, such as a whole season or show, therefore gives a burst of lines for a minute or two, then stops.",
+      "advice": "Nothing to fix. If these lines are constant rather than in short bursts, look at what keeps starting scans: a watched folder that changes often, or a scheduled scan set too frequent.",
+      "harmless": true
+    },
+    {
+      "id": "php-undefined",
+      "kind": "php",
+      "pattern": "^(Warning|Notice): (Undefined (array key|variable|index|property)\\b|Trying to access array offset)",
+      "title": "A plugin reads a value that is not set",
+      "meaning": "The code behind the file and line shown uses a value that does not exist. PHP 8 reports this every time that code runs, which for a page is every load or refresh. It usually does not stop the page working.",
+      "advice": "There is nothing to change in Unraid. Report it to the plugin's author in its support thread, with the file and line from this finding.",
+      "harmless": true
+    },
+    {
+      "id": "php-deprecated",
+      "kind": "php",
+      "pattern": "^Deprecated: ",
+      "title": "A plugin uses a feature PHP plans to remove",
+      "meaning": "The code behind the file and line shown works today, but it uses something that newer PHP versions will remove, and PHP reports it each time it runs.",
+      "advice": "Report it to the plugin's author with the file and line from this finding. It may stop working after a PHP upgrade in a later Unraid release.",
+      "harmless": true
+    },
+    {
+      "id": "debug-level-generic",
+      "kind": "docker",
+      "pattern": "\\[debug\\]|level=debug|\"level\":\"debug\"",
+      "title": "This looks like debug logging",
+      "meaning": "The line is marked as debug level, which an app normally prints only when its log level has been raised to debug, or when it defaults to it.",
+      "advice": "Look in the app's settings, or in its documentation for a LOG_LEVEL variable or similar, and set it to info or warning. For a container, variables are set under Docker tab, the container, Edit.",
+      "harmless": true
+    }
+  ]
+}

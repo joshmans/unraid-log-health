@@ -28,7 +28,7 @@ Still changes nothing. Beside each finding it shows the fix as text you can copy
 - [ ] Docker: the `log-opts` snippet (`max-size` / `max-file`) for the daemon or for that one container
 - [ ] A `logrotate` rule for a log that has none
 - [ ] Who to tell: the plugin's support link for a PHP or plugin-log incident, the container's template for a crash loop
-- [ ] "Explain this": what a signature usually means, from a small built-in list of common ones
+- [x] "Explain this": what a signature usually means, from a small built-in list of common ones, your own rules, and Lookout's rules when it is installed
 
 ## v3: one-click actions
 
