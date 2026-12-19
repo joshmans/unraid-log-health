@@ -2,11 +2,11 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "unraid-log-health">
  <!ENTITY author "joshmans">
- <!ENTITY version "2026.12.19">
+ <!ENTITY version "2026.12.19b">
  <!ENTITY gitURL "https://github.com/joshmans/unraid-log-health">
  <!ENTITY pluginURL "&gitURL;/releases/download/&version;/&name;-&version;.txz">
  <!ENTITY plgURL "https://raw.githubusercontent.com/joshmans/unraid-log-health/main/&name;.plg">
- <!ENTITY sha256 "b8eb0d4b5f48e9fa305685ba04bdb2681a6bf5f4f724a5398557a67c5ce0b2d9">
+ <!ENTITY sha256 "48c2cc5e2386bfb365bac08ebb8123400daaf71d8a143c56d3d3395def345c67">
  <!ENTITY launch "Tools/LogHealth">
 ]>
 
@@ -18,6 +18,10 @@ Finds the logs that are spamming and tells you who is doing it: the plugin, prog
 
 <CHANGES><![CDATA[
 # Log Health
+
+## 2026.12.19b
+
+- **Explain this.** Each finding can now show a short note under it saying what it usually means and what to do about it. Built-in notes cover the common cases (daily Radarr/Sonarr/Lidarr refreshes, Silo and arr scan progress, Jellyfin and Plex chatter, healthchecks and similar). Add your own in `custom-explanations.json`, and if the Lookout plugin is installed its rules are read too. Nothing is hidden or muted by a note; it only explains.
 
 ## 2026.12.19
 
