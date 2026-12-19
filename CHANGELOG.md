@@ -1,5 +1,9 @@
 # Log Health
 
+## 2026.12.19b
+
+- **Explain this.** Each finding can now show a short note under it saying what it usually means and what to do about it. Built-in notes cover the common cases (daily Radarr/Sonarr/Lidarr refreshes, Silo and arr scan progress, Jellyfin and Plex chatter, healthchecks and similar). Add your own in `custom-explanations.json`, and if the Lookout plugin is installed its rules are read too. Nothing is hidden or muted by a note; it only explains.
+
 ## 2026.12.19
 
 - **The package no longer touches system folders.** Earlier releases also stored entries for `/usr`, `/usr/local`, `/usr/local/emhttp` and `/usr/local/emhttp/plugins`, owned by the build machine's user, so installing one changed who owns those folders on the server. The package now holds only the plugin's own folder, owned by root, and the build refuses to produce one that holds anything else. If an earlier version changed them on your server they stay that way until the next reboot, or run `chown root:root /usr /usr/local /usr/local/emhttp /usr/local/emhttp/plugins` once.

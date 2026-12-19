@@ -1,0 +1,6 @@
+{"rules": [
+  {"id": "t-link-down", "category": "network", "name": "Network link went down", "pattern": "kernel:.*NIC Link is Down", "log_sources": ["syslog"], "severity": "warning", "description": "The network cable or switch port lost its link.", "recommendation": "Check the cable and the switch port."},
+  {"id": "t-docker-timeout", "category": "docker", "name": "Docker daemon timed out", "pattern": "context deadline exceeded", "log_sources": ["docker"], "severity": "critical", "description": "The Docker daemon did not answer in time.", "recommendation": "Look at the load on the server."},
+  {"id": "t-any-source", "category": "system", "name": "Excluded when harmless", "pattern": "device offline", "exclude_pattern": "test-only", "severity": "info", "description": "A device went offline.", "recommendation": ""},
+  {"id": "t-bad", "pattern": "(", "description": "an expression that does not compile"}
+]}
