@@ -27,7 +27,13 @@ foreach ($raw as $r) check("rule {$r['id']} has a title and advice", ($r['title'
 $cases = [
     ['docker', 'lidarr', '[Info] ImportDecisionMaker: Reading file #/#', 'A library scan or import is running'],
     ['docker', 'sonarr', '[Info] DiskScanService: Scanning Matlock', 'A library scan or import is running'],
-    ['docker', 'radarr', '[Info] ExistingMetadataImporter: Found # existing metadata files', 'A library scan or import is running'],
+    ['docker', 'radarr', '[Info] ExistingMetadataImporter: Found # existing metadata files', 'The daily refresh is checking every title'],
+    ['docker', 'radarr', '[Info] ExistingExtraFileService: Found # possible extra files, imported # files.', 'The daily refresh is checking every title'],
+    ['docker', 'sonarr', '[Info] ExistingSubtitleImporter: Found # existing subtitle files', 'The daily refresh is checking every title'],
+    ['docker', 'radarr', '[Info] DiskScanService: Scanning disk for Matlock', 'A library scan or import is running'],
+    ['docker', 'Silo', 'time=<time> level=INFO msg="scan queue: progress" scan_id=# library_id=# phase=walking message="Discovering media files" processed_files=# total_files=#', 'Silo is scanning a library folder'],
+    ['docker', 'Silo', 'time=<time> level=INFO msg="scanner: discovered files" component=scanner folder_id=# scope="/mnt/user/TVShows/Stargate SG-#/Season #" files=#', 'Silo is scanning a library folder'],
+    ['docker', 'Silo', 'time=<time> level=INFO msg="metadata: movie file queue sync" component=scanner folder_id=# scope="/x"', 'Silo is scanning a library folder'],
     ['docker', 'seerr', '<time> [debug][AvailabilitySync]: Failure retrieving the non-#K movie [TMDB ID #] from Plex. {"errorMessage":"connect ECONNREFUSED <ip>"}', 'Seerr cannot get an answer from Plex'],
     ['docker', 'seerr', '<time> [debug][AvailabilitySync]: The non-#K movie [TMDB ID #] still exists. Preventing removal.', 'Debug logging is switched on'],
     ['docker', 'vaultwarden', "[<time>][vaultwarden::api::web::_][WARN] Parameter guard `p: PathBuf` is forwarding: BadStart('.').", 'Something is requesting paths that start with a dot'],
@@ -41,6 +47,8 @@ $cases = [
 foreach ($cases as [$kind, $attr, $sig, $want]) check("$attr: " . substr($sig, 0, 50), title(lh_explain(inc($kind, $attr, $sig))) === $want, 'got ' . title(lh_explain(inc($kind, $attr, $sig))));
 
 /* what must not match */
+check('a Silo error is not called a scan', lh_explain(inc('docker', 'Silo', 'time=<time> level=ERROR msg="database is locked"')) === null);
+check('the daily-refresh rule needs an arr app', lh_explain(inc('docker', 'mything', '[Info] ExistingMetadataImporter: Found # existing metadata files')) === null);
 check('an unrelated message is not explained', lh_explain(inc('docker', 'sonarr', '[Warn] DownloadClient: connection lost')) === null);
 check('an app rule needs the app', lh_explain(inc('docker', 'mything', '[Info] DiskScanService: Scanning Matlock')) === null);
 check('a php rule does not apply to a container', lh_explain(inc('docker', 'mything', 'Warning: Undefined array key 1')) === null);
