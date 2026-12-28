@@ -1,5 +1,9 @@
 # Log Health
 
+## 2026.12.28
+
+- The Plugins page now shows the plugin as Log Health instead of unraid-log-health.
+
 ## 2026.12.19b
 
 - **Explain this.** Each finding can now show a short note under it saying what it usually means and what to do about it. Built-in notes cover the common cases (daily Radarr/Sonarr/Lidarr refreshes, Silo and arr scan progress, Jellyfin and Plex chatter, healthchecks and similar). Add your own in `custom-explanations.json`, and if the Lookout plugin is installed its rules are read too. Nothing is hidden or muted by a note; it only explains.
