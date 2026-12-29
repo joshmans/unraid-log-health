@@ -210,7 +210,7 @@
     rows.forEach(function (c) {
       var key = 'dfix' + c.name;
       body.push(h('tr', {}, [
-        h('td', {}, [c.name, c.fix ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open[key] = !ui.open[key]; draw(); } }, ui.open[key] ? 'Hide' : 'How to limit') : null]),
+        h('td', {}, [c.name, c.fix ? ' ' : null, c.fix ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open[key] = !ui.open[key]; draw(); } }, ui.open[key] ? 'Hide' : 'How to limit') : null]),
         h('td', { class: 'num', text: bytes(c.bytes) + (c.level ? ' (' + c.level + ')' : '') }),
         h('td', { text: c.limited ? c.max_size + ' × ' + c.max_file : 'never (no limit)' }),
         h('td', {}, c.pct_of_file === null ? '' : h('div', { class: 'lh-bar ' + (c.level || ''), title: c.pct_of_file + '%' }, h('i', { style: 'width:' + Math.min(100, c.pct_of_file) + '%' }))),
