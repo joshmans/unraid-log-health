@@ -1,0 +1,12 @@
+Menu="Dashboard:0"
+---
+<?php
+/* The Dashboard tile. A problem here must never break the Dashboard, so anything thrown just means no tile. */
+try {
+    require_once '/usr/local/emhttp/plugins/unraid-log-health/include/tile.php';
+    $lh_tile = lh_tile();
+    if ($lh_tile !== null) $mytiles['unraid-log-health']['column2'] = $lh_tile;
+} catch (Throwable $e) {
+    error_log('unraid-log-health tile: ' . $e->getMessage());
+}
+?>
