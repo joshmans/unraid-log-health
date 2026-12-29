@@ -1,5 +1,9 @@
 # Log Health
 
+## 2026.12.29c
+
+- **How to fix.** Findings and large Docker logs now offer suggestions to copy: a log limit suited to how the container was made (Unraid template or Compose), a logrotate rule for a plugin log that nothing rotates, and the support page of the plugin or container. The plugin still changes nothing.
+
 ## 2026.12.29b
 
 - **Dashboard tile.** Shows what is flooding or noisy right now and how many Docker logs are large, from the last scan. Switch it off under Settings.

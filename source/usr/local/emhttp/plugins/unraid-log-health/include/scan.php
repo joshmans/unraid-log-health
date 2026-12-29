@@ -66,7 +66,7 @@ function lh_scan(array $cfg, array $prev = [], ?int $now = null): array {
             $maxFile = $d['max_file'] ?? $dockerReport['daemon']['max_file'] ?? '1';
             $perFile = lh_parse_size($maxSize);
             $dockerReport['containers'][$d['id']] = [
-                'id' => $d['id'], 'name' => $d['name'], 'bytes' => $d['bytes'], 'level' => $level,
+                'id' => $d['id'], 'name' => $d['name'], 'bytes' => $d['bytes'], 'level' => $level, 'managed' => $d['managed'], 'service' => $d['service'],
                 'growth_per_hour' => lh_growth($prevSize['bytes'] ?? null, $prev['ts'] ?? null, $d['bytes'], $now),
                 'limited' => $perFile !== null,
                 'max_size' => $maxSize, 'max_file' => $maxFile,

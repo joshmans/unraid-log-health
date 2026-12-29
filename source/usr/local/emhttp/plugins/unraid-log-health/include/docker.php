@@ -20,6 +20,9 @@ function lh_docker_logs(string $root = '/var/lib/docker/containers'): array {
             'mtime'    => (int)filemtime($log),
             'max_size' => $opts['max-size'] ?? null,
             'max_file' => $opts['max-file'] ?? null,
+            // how it was made decides how a log limit is added
+            'managed'  => isset($cfg['Config']['Labels']['com.docker.compose.project']) ? 'compose' : (($cfg['Config']['Labels']['net.unraid.docker.managed'] ?? '') === 'dockerman' ? 'unraid' : ''),
+            'service'  => (string)($cfg['Config']['Labels']['com.docker.compose.service'] ?? ''),
         ];
     }
     usort($out, fn($a, $b) => $b['bytes'] <=> $a['bytes']);

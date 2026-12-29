@@ -124,6 +124,16 @@
     ]);
   }
 
+  /* suggestions: text to copy and a link. Nothing is applied from here. */
+  function fixBlock(f) {
+    return h('div', { class: 'lh-explain lh-small' }, [
+      h('div', { class: 'lh-explain-head' }, [h('b', { text: f.title })]),
+      h('div', { text: f.text }),
+      f.code ? h('pre', { class: 'lh-mono', text: f.code }) : null,
+      f.url && /^https?:\/\//.test(f.url) ? h('a', { href: f.url, target: '_blank', rel: 'noopener noreferrer', text: f.url }) : null
+    ]);
+  }
+
   function card(g) {
     var x = g.rep, s = view.state, stopped = (s.ts - (x.last_ts || s.ts)) > s.active_minutes * 60;
     var open = !!ui.open[g.id];
@@ -153,10 +163,12 @@
       h('div', { class: 'lh-metrics lh-small' }, metrics.concat(g.related ? [h('span', { class: 'lh-dim', text: '+' + g.related + ' related lines' })] : [])),
       h('div', { class: 'lh-actions' }, [
         h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open[g.id] = !open; draw(); } }, open ? 'Hide details' : 'Details'),
+        g.fixes ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open['fix' + g.id] = !ui.open['fix' + g.id]; draw(); } }, ui.open['fix' + g.id] ? 'Hide fixes' : 'How to fix') : null,
         h('button', { type: 'button', class: 'lh-link', title: 'Stop listing this. You can unmute it below.', onclick: function () {
           act('mute', { ids: JSON.stringify(g.ids) }, 'Muted. It is listed under Muted below, where you can unmute it.');
         } }, 'Mute')
       ]),
+      g.fixes && ui.open['fix' + g.id] ? h('div', {}, g.fixes.map(fixBlock)) : null,
       detail
     ]);
   }
@@ -194,14 +206,17 @@
     box.appendChild(h('p', { class: 'lh-dim lh-small', text: 'Docker default: ' + (d.max_size ? 'rotate at ' + d.max_size + ' × ' + (d.max_file || 1) + ' files' : 'no limit') +
       '. Each container can set its own; a limit of 1g × 3 lets one container reach 3 GB before old data is dropped.' }));
     var head = h('tr', {}, [h('th', { text: 'Container' }), h('th', { class: 'num', text: 'Size' }), h('th', { text: 'Rotates at' }), h('th', { text: 'Of first file' }), h('th', { class: 'num', text: 'Growing' })]);
-    var body = rows.map(function (c) {
-      return h('tr', {}, [
-        h('td', { text: c.name }),
+    var body = [];
+    rows.forEach(function (c) {
+      var key = 'dfix' + c.name;
+      body.push(h('tr', {}, [
+        h('td', {}, [c.name, c.fix ? ' ' : null, c.fix ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open[key] = !ui.open[key]; draw(); } }, ui.open[key] ? 'Hide' : 'How to limit') : null]),
         h('td', { class: 'num', text: bytes(c.bytes) + (c.level ? ' (' + c.level + ')' : '') }),
         h('td', { text: c.limited ? c.max_size + ' × ' + c.max_file : 'never (no limit)' }),
         h('td', {}, c.pct_of_file === null ? '' : h('div', { class: 'lh-bar ' + (c.level || ''), title: c.pct_of_file + '%' }, h('i', { style: 'width:' + Math.min(100, c.pct_of_file) + '%' }))),
         h('td', { class: 'num', text: c.growth_per_hour === null ? '—' : (c.growth_per_hour === 0 ? 'not growing' : '+' + bytes(c.growth_per_hour) + '/h') })
-      ]);
+      ]));
+      if (c.fix && ui.open[key]) body.push(h('tr', {}, [h('td', { colspan: 5 }, fixBlock(c.fix))]));
     });
     box.appendChild(h('div', { class: 'lh-scroll' }, h('table', { class: 'lh-table' }, [h('thead', {}, head), h('tbody', {}, body)])));
     if (all.length > rows.length || ui.allDocker) {

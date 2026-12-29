@@ -56,3 +56,4 @@
 #lh-app .lh-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--lh-line); border-top-color: currentColor; border-radius: 50%; animation: lhspin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
 @keyframes lhspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #lh-app .lh-spin { animation: none; } }
+.lh-explain pre { margin: 6px 0; padding: 6px 10px; white-space: pre-wrap; word-break: break-word; user-select: all; }

@@ -3,6 +3,7 @@
  * local_prepend.php always runs before this file does. */
 require_once __DIR__ . '/scan.php';
 require_once __DIR__ . '/explain.php';
+require_once __DIR__ . '/fixes.php';
 
 /** True while a scan holds the lock (cron or Scan now). */
 function lh_scan_running(): bool {
@@ -31,8 +32,10 @@ function lh_visible_state(?array $state, array $cfg): ?array {
     foreach ($state['groups'] as &$g) {       // asked for each time, never stored: edits to the rules apply without a new scan
         $x = lh_explain($g['rep']);
         if ($x !== null) $g['explain'] = $x;
+        if ($f = lh_fixes($g['rep'], $state['docker']['containers'] ?? [])) $g['fixes'] = $f;
     }
     unset($g);
+    foreach ($state['docker']['containers'] ?? [] as $id => $c) if ($c['level'] !== null && !$c['limited']) $state['docker']['containers'][$id]['fix'] = lh_limit_fix($c);
     unset($state['notified']);
     unset($state['files']);   // read offsets: the page has no use for them
     return $state;
