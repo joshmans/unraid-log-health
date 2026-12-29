@@ -2,11 +2,11 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "unraid-log-health">
  <!ENTITY author "joshmans">
- <!ENTITY version "2026.12.28">
+ <!ENTITY version "2026.12.29">
  <!ENTITY gitURL "https://github.com/joshmans/unraid-log-health">
  <!ENTITY pluginURL "&gitURL;/releases/download/&version;/&name;-&version;.txz">
  <!ENTITY plgURL "https://raw.githubusercontent.com/joshmans/unraid-log-health/main/&name;.plg">
- <!ENTITY sha256 "9a781990162a664f2ba6a70e5bbd78d46779ff3b38f5cf7476c8ccc79f0f1378">
+ <!ENTITY sha256 "ed1f6f25e81eb20d9199d1fb36fa4b4d281011bf43b918294474fdf3ce6afc76">
  <!ENTITY launch "Tools/LogHealth">
 ]>
 
@@ -18,6 +18,10 @@ Finds the logs that are spamming and tells you who is doing it: the plugin, prog
 
 <CHANGES><![CDATA[
 # Log Health
+
+## 2026.12.29
+
+- **Flood notifications.** Turn on **Notify me when something starts flooding** under Settings to get an Unraid notification naming what is flooding. It is off by default, sends one message per scan, and does not repeat the same message within a day. Lines from your logs are never included.
 
 ## 2026.12.28
 
