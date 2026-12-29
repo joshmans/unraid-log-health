@@ -19,6 +19,7 @@ function lh_defaults(): array {
             'plugins' => ['enabled' => true,  'glob' => '/var/log/*.log'],
         ],
         'muted' => [],   // signature id => ['label' => text, 'since' => unix time]
+        'tile' => true,               // the Dashboard tile
         'notify_flooding' => false,   // an Unraid notification when something starts flooding
     ];
 }
@@ -32,6 +33,7 @@ function lh_load_config(?string $file = null): array {
         if (isset($j[$k]) && is_array($j[$k])) $cfg[$k] = array_replace_recursive($cfg[$k], $j[$k]);
     }
     if (isset($j['muted']) && is_array($j['muted'])) $cfg['muted'] = $j['muted'];
+    if (isset($j['tile'])) $cfg['tile'] = filter_var($j['tile'], FILTER_VALIDATE_BOOLEAN);
     if (isset($j['notify_flooding'])) $cfg['notify_flooding'] = filter_var($j['notify_flooding'], FILTER_VALIDATE_BOOLEAN);
     return $cfg;
 }
@@ -74,6 +76,7 @@ function lh_validate_settings(array $in, array $current): array {
         if (is_string($sch['daily_at']) && lh_valid_time($sch['daily_at'])) $cfg['schedule']['daily_at'] = $sch['daily_at'];
         else $errors[] = 'The time of day must look like 03:00.';
     }
+    if (isset($in['tile'])) $cfg['tile'] = filter_var($in['tile'], FILTER_VALIDATE_BOOLEAN);
     if (isset($in['notify_flooding'])) $cfg['notify_flooding'] = filter_var($in['notify_flooding'], FILTER_VALIDATE_BOOLEAN);
     foreach (['php', 'syslog', 'docker', 'plugins'] as $src) {
         if (isset($in['sources'][$src]['enabled'])) $cfg['sources'][$src]['enabled'] = filter_var($in['sources'][$src]['enabled'], FILTER_VALIDATE_BOOLEAN);

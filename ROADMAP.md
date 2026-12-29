@@ -19,7 +19,7 @@ Read-only. It never changes a log, a Docker setting or a file outside its own se
 - [x] GitHub repository and release
 - [x] Community Apps listing
 - [x] Optional Unraid notification when something starts flooding
-- [ ] Dashboard tile with the current incident count
+- [x] Dashboard tile with the current incident count
 
 ## v2: suggested fixes
 

@@ -1,5 +1,9 @@
 # Log Health
 
+## 2026.12.29b
+
+- **Dashboard tile.** Shows what is flooding or noisy right now and how many Docker logs are large, from the last scan. Switch it off under Settings.
+
 ## 2026.12.29
 
 - **Flood notifications.** Turn on **Notify me when something starts flooding** under Settings to get an Unraid notification naming what is flooding. It is off by default, sends one message per scan, and does not repeat the same message within a day. Lines from your logs are never included.
