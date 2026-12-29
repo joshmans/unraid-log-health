@@ -2,11 +2,11 @@
 <!DOCTYPE PLUGIN [
  <!ENTITY name "unraid-log-health">
  <!ENTITY author "joshmans">
- <!ENTITY version "2026.12.29b">
+ <!ENTITY version "2026.12.29c">
  <!ENTITY gitURL "https://github.com/joshmans/unraid-log-health">
  <!ENTITY pluginURL "&gitURL;/releases/download/&version;/&name;-&version;.txz">
  <!ENTITY plgURL "https://raw.githubusercontent.com/joshmans/unraid-log-health/main/&name;.plg">
- <!ENTITY sha256 "e969c93e6a33537c851330e1a451b8b2f41bf292934a8a25d9ba1bd2cc3cd49b">
+ <!ENTITY sha256 "7872150db24fa85bad430590b2275049ed2c93deeb2b85bde5f62549ee2d7de0">
  <!ENTITY launch "Tools/LogHealth">
 ]>
 
@@ -18,6 +18,10 @@ Finds the logs that are spamming and tells you who is doing it: the plugin, prog
 
 <CHANGES><![CDATA[
 # Log Health
+
+## 2026.12.29c
+
+- **How to fix.** Findings and large Docker logs now offer suggestions to copy: a log limit suited to how the container was made (Unraid template or Compose), a logrotate rule for a plugin log that nothing rotates, and the support page of the plugin or container. The plugin still changes nothing.
 
 ## 2026.12.29b
 
