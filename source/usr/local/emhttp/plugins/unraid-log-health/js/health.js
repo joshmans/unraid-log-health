@@ -268,7 +268,10 @@
     thr.appendChild(field('Docker log is large at (MB)', h('input', { type: 'number', id: 'lh-warn', value: S.docker.warn_mb, min: 1, step: 1 })));
     thr.appendChild(field('Docker log is huge at (MB)', h('input', { type: 'number', id: 'lh-crit', value: S.docker.crit_mb, min: 1, step: 1 })));
 
-    return h('div', {}, [sched, src, thr,
+    var tell = h('fieldset', {}, [h('legend', { text: 'Notifications' }),
+      field('Notify me when something starts flooding', check('lh-notify', st.notify_flooding), 'Sends an Unraid notification naming what is flooding, at most once a day for the same message. Off by default.')]);
+
+    return h('div', {}, [sched, src, tell, thr,
       h('div', { class: 'lh-row' }, [h('button', { type: 'button', onclick: saveSettings }, 'Save settings')])]);
   }
 
@@ -278,6 +281,7 @@
     var settings = {
       schedule: { every: $('lh-every').value, daily_at: $('lh-at').value || '03:00' },
       thresholds: t,
+      notify_flooding: $('lh-notify').checked,
       sources: {
         php: { enabled: $('lh-php').checked }, syslog: { enabled: $('lh-syslog').checked }, plugins: { enabled: $('lh-plugins').checked },
         docker: { enabled: $('lh-docker').checked, scan_content: $('lh-dockerc').checked, warn_mb: $('lh-warn').value, crit_mb: $('lh-crit').value }

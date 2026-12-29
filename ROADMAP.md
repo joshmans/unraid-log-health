@@ -17,8 +17,8 @@ Read-only. It never changes a log, a Docker setting or a file outside its own se
 - [x] Plugin package and `.plg` (`build.sh`): installs the schedule from the saved settings on every install and boot, removes the cron file and package records on uninstall, keeps your settings
 - [x] Tested through Unraid's own plugin manager: install, upgrade, uninstall, reinstall, and a scheduled scan started by cron
 - [x] GitHub repository and release
-- [ ] Community Apps listing
-- [ ] Optional Unraid notification when something starts flooding
+- [x] Community Apps listing
+- [x] Optional Unraid notification when something starts flooding
 - [ ] Dashboard tile with the current incident count
 
 ## v2: suggested fixes
