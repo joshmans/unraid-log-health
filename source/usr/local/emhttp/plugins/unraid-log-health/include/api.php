@@ -33,6 +33,7 @@ function lh_visible_state(?array $state, array $cfg): ?array {
         if ($x !== null) $g['explain'] = $x;
     }
     unset($g);
+    unset($state['notified']);
     unset($state['files']);   // read offsets: the page has no use for them
     return $state;
 }
@@ -50,7 +51,7 @@ function lh_view(array $extra = []): array {
     return $extra + [
         'now'       => $now,
         'version'   => trim((string)@file_get_contents(dirname(__DIR__) . '/VERSION')) ?: 'dev',
-        'settings'  => ['schedule' => $cfg['schedule'], 'thresholds' => $cfg['thresholds'], 'sources' => $cfg['sources']],
+        'settings'  => ['schedule' => $cfg['schedule'], 'thresholds' => $cfg['thresholds'], 'sources' => $cfg['sources'], 'notify_flooding' => $cfg['notify_flooding']],
         'limits'    => lh_threshold_limits(),
         'schedules' => array_map(fn($k, $v) => ['key' => $k, 'label' => $v[0]], array_keys(lh_schedules()), lh_schedules()),
         'cron'      => ['line' => lh_cron_line($cfg), 'next' => ($next = lh_next_run($cfg, $now)), 'next_at' => lh_clock($next, $now), 'installed' => is_file(lh_cron_file())],

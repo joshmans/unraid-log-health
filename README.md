@@ -114,6 +114,7 @@ Everything below is on the page, under **Settings**, and saved with **Save setti
 | Chatty at | 20 % of its log | A slow message making up this much of its log is *chatty* |
 | Smallest log that counts for share | 200 lines | Share only counts in logs of at least this size |
 | Docker log is large / huge at | 100 MB / 500 MB | Where a container's log is marked *large* or *huge* |
+| Notify me when something starts flooding | off | Sends an Unraid notification naming what is flooding and how fast, at most once a day for the same message. Never includes lines from your logs |
 
 **Choosing how often to scan.** A scan only reads what your logs gained since the last one, so it is cheap: on my server (123 logs) one that found nothing new took about a seventh of a second. The interval is really about how quickly you want to hear of a flood. Every 15 minutes finds one within a quarter of an hour. A message counts as *still happening* for twice the scan interval (at least 30 minutes), so on a slow schedule things stay listed as current for longer. Schedules of 15 minutes or longer are offset by 3 minutes (for example :03, :18, :33 and :48) so they don't run on the hour, where every other cron job on the server piles up.
 
