@@ -1,5 +1,9 @@
 # Log Health
 
+## 2026.12.29d
+
+- **Clear or rotate a log.** A log that is spamming, or a container's log, can be emptied from the page, or rotated, which saves a compressed copy first and checks it. You see the file and what will happen, and nothing is done until you confirm. Only files under `/var/log` and Docker's container logs can be changed. Log limits are still suggestions to copy.
+
 ## 2026.12.29c
 
 - **How to fix.** Findings and large Docker logs now offer suggestions to copy: a log limit suited to how the container was made (Unraid template or Compose), a logrotate rule for a plugin log that nothing rotates, and the support page of the plugin or container. The plugin still changes nothing.

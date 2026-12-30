@@ -2,7 +2,7 @@
 
 ## v1: detect and report (in progress)
 
-Read-only. It never changes a log, a Docker setting or a file outside its own settings.
+Read-only: detect and report.
 
 - [x] Signature engine: strips times, ids, addresses and numbers so repeats compare equal
 - [x] Parsers for PHP, syslog, Docker json-file and plain logs, with attribution (plugin, program, container)
@@ -34,9 +34,9 @@ Still changes nothing. Beside each finding it shows the fix as text you can copy
 
 Buttons that change things. Every one needs a confirmation that shows exactly what will happen, and a way back where one exists.
 
-- [ ] Truncate a Docker container's log
-- [ ] Rotate a log file now
-- [ ] Apply a Docker `max-size` / `max-file` limit
+- [x] Truncate a Docker container's log, or any log under `/var/log`
+- [x] Rotate a log file now, keeping a compressed copy
+- Applying a Docker `max-size` / `max-file` limit stays a suggestion to copy: it means recreating the container
 
 ## Later, maybe
 

@@ -6,7 +6,7 @@ Unraid keeps logs in several places, and any of them can quietly fill up with on
 
 Log Health reads your logs on a schedule, works out which lines are the same message repeating, and lists the ones that repeat too often, each named after the **plugin, program or container** behind it. It also shows how big every Docker container's log is, how fast it is growing, and whether anything limits it.
 
-It only reads. It never changes a log, a Docker setting or a file outside its own settings.
+Scanning only reads. The one thing it can change is a log you choose to **clear or rotate** from the page, after you confirm. It never changes a Docker setting or a container.
 
 > **Status: first release.** Works on Unraid 7.2 and newer. It has been installed, upgraded, uninstalled and reinstalled through Unraid's plugin manager, and its scheduled scan has run from Unraid's cron. Please open an issue if anything behaves oddly.
 
@@ -133,12 +133,13 @@ Signatures from one log that repeat almost exactly the same number of times are 
 
 ## Safety and privacy
 
-- **It reads and reports; it does not change anything.** No log is truncated or rotated, no Docker setting is touched, no container is stopped.
+- **Scans change nothing.** No log is touched by a scan, no Docker setting is touched, no container is stopped.
+- **Clear or rotate is the one exception, and only when you confirm it.** You are shown the file and what will happen. **Truncate** empties the log, and what was in it is gone. **Rotate** first saves a compressed copy beside it (`<log>.saved-<date>.gz`), reads it back, and only then empties the log; lines written in that instant can be lost. Only plain files under `/var/log` and Docker's container logs qualify, the page sends an id from the last scan rather than a path, and each action is noted in the system log. After three saved copies of one log, rotate refuses until you delete one. Copies under `/var/log` are in RAM and go at a reboot.
 - **What it writes:** two small files on the flash drive, and only when their content changes: `/boot/config/plugins/unraid-log-health/config.json` (your settings and muted messages) and `unraid-log-health.cron` (the schedule). Everything a scan produces lives in RAM under `/var/run/unraid-log-health`, so scanning never writes to the flash drive.
 - **What it reads:** the logs listed under Settings, and for Docker the container config files in `/var/lib/docker/containers` (it never runs the `docker` command). It remembers how far it has read in each file, so it reads only what was added. For explanations it also reads your `custom-explanations.json` and, if the Lookout plugin is installed, Lookout's rules file. For **How to fix** suggestions it reads installed `.plg` files, your Docker templates and `/etc/logrotate.d`; the suggestions are text to copy, and nothing is applied for you.
 - **Nothing leaves your server.** It makes no network connections.
 - **The page shows real log lines.** Example lines can contain host names, addresses or whatever else a program logs. The page is behind Unraid's login like the rest of the webGUI, but keep that in mind before sharing a screenshot of it.
-- **Changes from the page are protected.** Saving, muting and scanning are POST-only and carry Unraid's CSRF token. The settings form accepts only known fields within fixed ranges, and log file paths cannot be set from it.
+- **Changes from the page are protected.** Saving, muting, scanning and clearing a log are POST-only and carry Unraid's CSRF token. The settings form accepts only known fields within fixed ranges, and log file paths cannot be set from it.
 - **Log text is never rendered as HTML.** A container can print anything; the page shows it as plain text.
 
 ## Troubleshooting

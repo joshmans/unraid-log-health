@@ -134,6 +134,48 @@
     ]);
   }
 
+  /* emptying or rotating a log: ask what would happen, show it, and do it only on a second press */
+  function ask(key, type, id) {
+    if (ui.act && ui.act.key === key) { ui.act = null; draw(); return; }
+    call('plan', { type: type, id: id }).then(function (r) {
+      if (r.status >= 400) ui.notice = { kind: 'err', lines: [r.body.error || 'That did not work.'] };
+      ui.act = r.status < 400 ? { key: key, type: type, id: id, plan: r.body.plan, mode: null } : null;
+      draw();
+    });
+  }
+  function actBox(a) {
+    var p = a.plan, busy = !!a.busy;
+    function choose(mode) { a.mode = mode; draw(); }
+    function run() {
+      a.busy = true; draw();
+      call('act', { type: a.type, id: a.id, mode: a.mode, path: p.path }).then(function (r) {
+        ui.act = null;
+        if (r.body && r.body.state !== undefined) view = r.body;
+        ui.notice = r.status >= 400 ? { kind: 'err', lines: [r.body.error || 'That did not work.'] }
+          : { kind: 'ok', lines: [r.body.done, 'Sizes on this page update at the next scan.'] };
+        draw(); window.scrollTo(0, 0);
+      });
+    }
+    var says = a.mode === 'rotate'
+      ? 'This saves a compressed copy beside it, named ' + p.path.split('/').pop() + '.saved-<date>-<time>.gz, checks it, then empties the log. Lines written in the instant between may be lost.'
+      : 'This empties the log. The ' + bytes(p.size) + ' in it now is lost and cannot be recovered.';
+    return h('div', { class: 'lh-explain lh-small lh-act' }, [
+      h('div', {}, [h('b', { text: 'File: ' }), h('span', { class: 'lh-mono', text: p.path }), ' (' + bytes(p.size) + ')']),
+      !a.mode ? h('div', { class: 'lh-actions' }, [
+        h('button', { type: 'button', disabled: !!p.no_rotate, onclick: function () { choose('rotate'); } }, 'Rotate (keep a copy)…'),
+        h('button', { type: 'button', onclick: function () { choose('truncate'); } }, 'Truncate (discard)…'),
+        h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.act = null; draw(); } }, 'Cancel')
+      ]) : h('div', {}, [
+        h('p', { text: says }),
+        h('div', { class: 'lh-actions' }, [
+          h('button', { type: 'button', disabled: busy, onclick: run }, busy ? 'Working…' : (a.mode === 'rotate' ? 'Yes, rotate it' : 'Yes, discard it')),
+          h('button', { type: 'button', class: 'lh-link', disabled: busy, onclick: function () { choose(null); } }, 'Back')
+        ])
+      ]),
+      !a.mode && p.no_rotate ? h('div', { class: 'lh-dim', text: 'Rotate is not available: ' + p.no_rotate }) : null
+    ]);
+  }
+
   function card(g) {
     var x = g.rep, s = view.state, stopped = (s.ts - (x.last_ts || s.ts)) > s.active_minutes * 60;
     var open = !!ui.open[g.id];
@@ -164,10 +206,12 @@
       h('div', { class: 'lh-actions' }, [
         h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open[g.id] = !open; draw(); } }, open ? 'Hide details' : 'Details'),
         g.fixes ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open['fix' + g.id] = !ui.open['fix' + g.id]; draw(); } }, ui.open['fix' + g.id] ? 'Hide fixes' : 'How to fix') : null,
+        g.actionable ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ask(g.id, 'incident', g.id); } }, 'Clear or rotate') : null,
         h('button', { type: 'button', class: 'lh-link', title: 'Stop listing this. You can unmute it below.', onclick: function () {
           act('mute', { ids: JSON.stringify(g.ids) }, 'Muted. It is listed under Muted below, where you can unmute it.');
         } }, 'Mute')
       ]),
+      ui.act && ui.act.key === g.id ? actBox(ui.act) : null,
       g.fixes && ui.open['fix' + g.id] ? h('div', {}, g.fixes.map(fixBlock)) : null,
       detail
     ]);
@@ -210,12 +254,14 @@
     rows.forEach(function (c) {
       var key = 'dfix' + c.name;
       body.push(h('tr', {}, [
-        h('td', {}, [c.name, c.fix ? ' ' : null, c.fix ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open[key] = !ui.open[key]; draw(); } }, ui.open[key] ? 'Hide' : 'How to limit') : null]),
+        h('td', {}, [c.name, c.fix ? ' ' : null, c.fix ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ui.open[key] = !ui.open[key]; draw(); } }, ui.open[key] ? 'Hide' : 'How to limit') : null,
+          c.bytes > 0 ? ' ' : null, c.bytes > 0 ? h('button', { type: 'button', class: 'lh-link', onclick: function () { ask('d:' + c.id, 'container', c.id); } }, 'Clear or rotate') : null]),
         h('td', { class: 'num', text: bytes(c.bytes) + (c.level ? ' (' + c.level + ')' : '') }),
         h('td', { text: c.limited ? c.max_size + ' × ' + c.max_file : 'never (no limit)' }),
         h('td', {}, c.pct_of_file === null ? '' : h('div', { class: 'lh-bar ' + (c.level || ''), title: c.pct_of_file + '%' }, h('i', { style: 'width:' + Math.min(100, c.pct_of_file) + '%' }))),
         h('td', { class: 'num', text: c.growth_per_hour === null ? '—' : (c.growth_per_hour === 0 ? 'not growing' : '+' + bytes(c.growth_per_hour) + '/h') })
       ]));
+      if (ui.act && ui.act.key === 'd:' + c.id) body.push(h('tr', {}, [h('td', { colspan: 5 }, actBox(ui.act))]));
       if (c.fix && ui.open[key]) body.push(h('tr', {}, [h('td', { colspan: 5 }, fixBlock(c.fix))]));
     });
     box.appendChild(h('div', { class: 'lh-scroll' }, h('table', { class: 'lh-table' }, [h('thead', {}, head), h('tbody', {}, body)])));
