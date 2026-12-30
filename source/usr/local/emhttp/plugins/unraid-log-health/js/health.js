@@ -157,7 +157,7 @@
       });
     }
     var says = a.mode === 'rotate'
-      ? 'This saves a compressed copy as ' + p.copy + ', checks it, then empties the log. Lines written in the instant between may be lost.'
+      ? 'This saves a compressed copy beside it, named ' + p.path.split('/').pop() + '.saved-<date>-<time>.gz, checks it, then empties the log. Lines written in the instant between may be lost.'
       : 'This empties the log. The ' + bytes(p.size) + ' in it now is lost and cannot be recovered.';
     return h('div', { class: 'lh-explain lh-small lh-act' }, [
       h('div', {}, [h('b', { text: 'File: ' }), h('span', { class: 'lh-mono', text: p.path }), ' (' + bytes(p.size) + ')']),
