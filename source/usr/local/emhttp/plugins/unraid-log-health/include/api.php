@@ -4,6 +4,7 @@
 require_once __DIR__ . '/scan.php';
 require_once __DIR__ . '/explain.php';
 require_once __DIR__ . '/fixes.php';
+require_once __DIR__ . '/actions.php';
 
 /** True while a scan holds the lock (cron or Scan now). */
 function lh_scan_running(): bool {
@@ -33,6 +34,7 @@ function lh_visible_state(?array $state, array $cfg): ?array {
         $x = lh_explain($g['rep']);
         if ($x !== null) $g['explain'] = $x;
         if ($f = lh_fixes($g['rep'], $state['docker']['containers'] ?? [])) $g['fixes'] = $f;
+        $g['actionable'] = lh_action_refusal((string)($g['rep']['path'] ?? '')) === null;
     }
     unset($g);
     foreach ($state['docker']['containers'] ?? [] as $id => $c) if ($c['level'] !== null && !$c['limited']) $state['docker']['containers'][$id]['fix'] = lh_limit_fix($c);
@@ -85,6 +87,20 @@ function lh_handle(string $action, array $req, string $method = 'POST'): array {
             if (lh_scan_running()) return [200, lh_view(['started' => false])];
             lh_spawn_scan();
             return [200, lh_view(['started' => true, 'scanning' => true])];
+
+        case 'plan':       // what would happen; changes nothing
+        case 'act':
+            $state = json_decode((string)@file_get_contents(lh_state_path()), true) ?: [];
+            $t = lh_action_target($state, (string)($req['type'] ?? ''), (string)($req['id'] ?? ''));
+            if (isset($t['error'])) return [404, ['error' => $t['error']]];
+            if ($action === 'plan') {
+                $plan = lh_action_plan($t['path']);
+                return isset($plan['error']) ? [409, ['error' => $plan['error']]] : [200, ['plan' => $plan]];
+            }
+            // the confirmation was for this path and no other
+            if (($req['path'] ?? '') !== $t['path']) return [409, ['error' => 'The log has changed since you were asked. Try again.']];
+            $r = lh_action_apply($t['path'], (string)($req['mode'] ?? ''));
+            return isset($r['error']) ? [409, ['error' => $r['error']]] : [200, lh_view(['done' => $r['done']])];
 
         case 'mute':
         case 'unmute':
